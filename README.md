@@ -1,5 +1,10 @@
 # Agente de IA no WhatsApp (WAHA + n8n + Postgres)
 
+![testes](https://github.com/adownigton-eng/agente-whatsapp-n8n/actions/workflows/testes.yml/badge.svg)
+
+**Problema:** pequenos negócios perdem clientes por demorar a responder, e um robô que não sabe parar piora a experiência.
+**Solução:** o agente responde, agenda e sai de cena quando uma pessoa assume.
+
 Um agente de atendimento no WhatsApp que roda inteiro na sua máquina com Docker. Ele já vem com:
 
 - **Conexão com o WhatsApp** pelo [WAHA](https://waha.devlike.pro/) (lê o QR code, sem API oficial).
@@ -101,8 +106,18 @@ docker compose logs -f n8n  # acompanha o n8n
 
 As pastas `postgres-data/`, `n8n-data/` e `waha-sessions/` guardam os dados. Apagar qualquer uma delas apaga o banco, os fluxos ou a sessão do WhatsApp.
 
+## Testes
+
+```bash
+npm ci --ignore-scripts
+npm test
+```
+
+Conferem as consultas do fluxo em um Postgres temporário, inclusive com mensagens maliciosas.
+
 ## Avisos
 
+- **Atualização de dezembro de 2026:** se você importou o fluxo antes, importe de novo. As consultas ao banco agora usam parâmetros.
 - O WAHA usa o WhatsApp Web, que não é a API oficial da Meta. Use com bom senso: mandar mensagens em massa pode bloquear o número.
 - Siga a LGPD: as conversas ficam salvas no seu Postgres.
 - Antes de colocar em um servidor, coloque HTTPS e autenticação na frente de tudo.

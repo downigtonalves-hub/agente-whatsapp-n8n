@@ -11,3 +11,5 @@ waha-sessions/
 # Audios de cada um (so o guia vai para o git)
 audios/*
 !audios/LEIA-ME.md
+
+node_modules/

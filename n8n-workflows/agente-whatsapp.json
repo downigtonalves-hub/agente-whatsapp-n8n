@@ -99,8 +99,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO pausa_humana (chat_id, motivo)\nSELECT t.alvo, 'Atendente humano assumiu' FROM (\n  SELECT coalesce(NULLIF('{{ $json.toId }}',''), NULLIF('{{ $json.chatId }}','')) AS alvo\n) t\nWHERE t.alvo IS NOT NULL AND t.alvo NOT LIKE '%@g.us'\nON CONFLICT (chat_id) DO UPDATE SET pausado_em = now(), motivo = EXCLUDED.motivo;",
-        "options": {}
+        "query": "INSERT INTO pausa_humana (chat_id, motivo)\nSELECT t.alvo, 'Atendente humano assumiu' FROM (\n  SELECT coalesce(NULLIF($1::text,''), NULLIF($2::text,'')) AS alvo\n) t\nWHERE t.alvo IS NOT NULL AND t.alvo NOT LIKE '%@g.us'\nON CONFLICT (chat_id) DO UPDATE SET pausado_em = now(), motivo = EXCLUDED.motivo;",
+        "options": {
+          "queryReplacement": "={{ [$json.toId || '', $json.chatId || ''] }}"
+        }
       },
       "id": "4bc8548b-dae2-477c-a32e-0e1e9c644716",
       "name": "PAUSA (humano assumiu)",
@@ -235,8 +237,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT '{{ $json.chatId }}' AS chat_id, $txt${{ $json.texto }}$txt$ AS texto, (CASE WHEN pausa_ativa('{{ $json.chatId }}') THEN 1 ELSE 0 END) AS pausado, (SELECT COUNT(*)::int FROM n8n_chat_histories WHERE session_id = '{{ $json.chatId }}' AND created_at > now() - interval '3 hours') AS msgs, COALESCE((SELECT string_agg(audio, ',') FROM audios_enviados WHERE chat_id = '{{ $json.chatId }}' AND enviado_em > now() - interval '24 hours'), '') AS ja_enviados, COALESCE((SELECT idioma FROM cliente_idioma WHERE chat_id = '{{ $json.chatId }}'), '') AS idioma_salvo;",
-        "options": {}
+        "query": "SELECT $1::text AS chat_id, $2::text AS texto, (CASE WHEN pausa_ativa($1::text) THEN 1 ELSE 0 END) AS pausado, (SELECT COUNT(*)::int FROM n8n_chat_histories WHERE session_id = $1::text AND created_at > now() - interval '3 hours') AS msgs, COALESCE((SELECT string_agg(audio, ',') FROM audios_enviados WHERE chat_id = $1::text AND enviado_em > now() - interval '24 hours'), '') AS ja_enviados, COALESCE((SELECT idioma FROM cliente_idioma WHERE chat_id = $1::text), '') AS idioma_salvo;",
+        "options": {
+          "queryReplacement": "={{ [$json.chatId, $json.texto || ''] }}"
+        }
       },
       "id": "52bf21b3-2ad5-434f-8345-38cd32d7833a",
       "name": "Checa contexto",
@@ -372,8 +376,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO pausa_humana (chat_id, motivo) VALUES ('{{ $json.chatId }}', 'Cliente pediu atendimento humano') ON CONFLICT (chat_id) DO UPDATE SET pausado_em = now(), motivo = EXCLUDED.motivo;",
-        "options": {}
+        "query": "INSERT INTO pausa_humana (chat_id, motivo) VALUES ($1::text, 'Cliente pediu atendimento humano') ON CONFLICT (chat_id) DO UPDATE SET pausado_em = now(), motivo = EXCLUDED.motivo;",
+        "options": {
+          "queryReplacement": "={{ [$json.chatId] }}"
+        }
       },
       "id": "b73d913b-cfa0-4421-aa58-38c12a14754f",
       "name": "PAUSA (cliente pediu)",
@@ -557,8 +563,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO audios_enviados (chat_id, audio) VALUES ('{{ $('Guarda dados').first().json.chatId }}', '{{ $('Guarda dados').first().json.audio }}');",
-        "options": {}
+        "query": "INSERT INTO audios_enviados (chat_id, audio) VALUES ($1::text, $2::text);",
+        "options": {
+          "queryReplacement": "={{ [$('Guarda dados').first().json.chatId, $('Guarda dados').first().json.audio] }}"
+        }
       },
       "id": "5a7b9aac-f3a1-4018-845a-394cc197be08",
       "name": "Registra audio",
@@ -737,8 +745,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO cliente_idioma (chat_id, idioma) VALUES ('{{ $json.chatId }}', '{{ $json.idioma }}') ON CONFLICT (chat_id) DO UPDATE SET idioma = EXCLUDED.idioma, atualizado_em = now();",
-        "options": {}
+        "query": "INSERT INTO cliente_idioma (chat_id, idioma) VALUES ($1::text, $2::text) ON CONFLICT (chat_id) DO UPDATE SET idioma = EXCLUDED.idioma, atualizado_em = now();",
+        "options": {
+          "queryReplacement": "={{ [$json.chatId, $json.idioma] }}"
+        }
       },
       "id": "ef1a5157-82a5-4c3f-9061-6f512a68c6a4",
       "name": "Salva idioma",
